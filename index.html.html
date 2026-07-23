@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpiroPet - Dashboard de Marketplaces Colombia</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js para visualizaciones financieras -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              900: '#134e4a',
+            },
+            accent: {
+              500: '#6366f1',
+              600: '#4f46e5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* CUSTOM GLASSMORPHISM & STYLING */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .glass-card-hover:hover {
+      border-color: rgba(45, 212, 191, 0.3);
+      box-shadow: 0 8px 30px rgba(13, 148, 136, 0.15);
+      transform: translateY(-2px);
+      transition: all 0.25s ease;
+    }
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #0d9488; }
+  </style>
+</head>
+<body class="h-full font-sans antialiased bg-slate-950 text-slate-100 flex flex-col min-h-screen">
+
+  <!-- HEADER & STRATEGIC BRAND BANNER -->
+  <header class="border-b border-slate-800 bg-slate-900/90 sticky top-0 z-50 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-brand-600 to-accent-500 flex items-center justify-center shadow-lg shadow-brand-500/20">
+          <i class="fa-solid fa-heart-pulse text-white text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-bold tracking-tight text-white">SpiroPet <span class="text-brand-400 font-normal text-sm">Analytics Hub</span></h1>
+            <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-800 text-brand-400 border border-brand-500/30">UNSPSC: 42121506</span>
+          </div>
+          <p class="text-xs text-slate-400">Estrategia & Evaluación de Marketplaces en Colombia | Micro-wearable PVDF 5g</p>
+        </div>
+      </div>
+
+      <!-- Quick KPI Pill Bar -->
+      <div class="flex items-center gap-3 text-xs bg-slate-900/80 p-2 rounded-xl border border-slate-800 overflow-x-auto">
+        <div class="px-3 py-1 bg-slate-800/80 rounded-lg">
+          <span class="text-slate-400 block text-[10px] uppercase">Sensor</span>
+          <span class="font-semibold text-teal-300">Piezoeléctrico PVDF (5g)</span>
+        </div>
+        <div class="px-3 py-1 bg-slate-800/80 rounded-lg">
+          <span class="text-slate-400 block text-[10px] uppercase">Métrica</span>
+          <span class="font-semibold text-purple-300">FRR en Sueño Profundo</span>
+        </div>
+        <div class="px-3 py-1 bg-slate-800/80 rounded-lg">
+          <span class="text-slate-400 block text-[10px] uppercase">Modelo</span>
+          <span class="font-semibold text-emerald-300">Hardware + SaaS Premium</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WRAPPER -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- FILTERS AND TAB NAVIGATION -->
+    <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+      
+      <!-- TAB BUTTONS -->
+      <nav class="flex space-x-1 sm:space-x-2 overflow-x-auto pb-1 md:pb-0" id="tabs-nav">
+        <button onclick="switchTab('coherence')" id="tab-coherence" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 flex items-center gap-2 bg-brand-600 text-white shadow-md">
+          <i class="fa-solid fa-bullseye"></i> Coherencia de Modelo
+        </button>
+        <button onclick="switchTab('financial')" id="tab-financial" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all duration-200 flex items-center gap-2">
+          <i class="fa-solid fa-calculator"></i> Comisiones & Ley CO
+        </button>
+        <button onclick="switchTab('simulator')" id="tab-simulator" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all duration-200 flex items-center gap-2">
+          <i class="fa-solid fa-chart-line"></i> Simulador Margen Neto
+        </button>
+        <button onclick="switchTab('operations')" id="tab-operations" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all duration-200 flex items-center gap-2">
+          <i class="fa-solid fa-truck-fast"></i> Logística & Garantías
+        </button>
+        <button onclick="switchTab('roadmap')" id="tab-roadmap" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all duration-200 flex items-center gap-2">
+          <i class="fa-solid fa-map-location-dot"></i> Matriz de Decisión
+        </button>
+      </nav>
+
+      <!-- CHANNEL FILTER -->
+      <div class="flex items-center gap-2 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 shrink-0">
+        <label for="channelFilter" class="text-xs text-slate-400 font-medium whitespace-nowrap">
+          <i class="fa-solid fa-filter text-brand-400 mr-1"></i> Canal Objetivo:
+        </label>
+        <select id="channelFilter" onchange="handleChannelChange(this.value)" class="bg-transparent text-xs text-brand-300 font-semibold focus:outline-none cursor-pointer">
+          <option value="ALL" class="bg-slate-900 text-slate-100">Todos los Canales (Omnicanal)</option>
+          <option value="B2C" class="bg-slate-900 text-slate-100">B2C (Pet Parents - Premium)</option>
+          <option value="B2B" class="bg-slate-900 text-slate-100">B2B (Clínicas & Cardiólogos Vet)</option>
+          <option value="NICHO" class="bg-slate-900 text-slate-100">Nicho Especializado PetTech</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: MATRIZ DE COHERENCIA Y FIT DEL MODELO DE NEGOCIO -->
+    <!-- =================================================================== -->
+    <section id="content-coherence" class="tab-content space-y-6">
+      
+      <!-- Contextual banner -->
+      <div class="glass-panel p-5 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-l-4 border-l-brand-500">
+        <div class="space-y-1">
+          <h2 class="text-base font-bold text-slate-100 flex items-center gap-2">
+            Evaluación de Fit de Producto en Marketplaces Colombianos
+            <span class="text-xs bg-brand-500/20 text-brand-300 px-2 py-0.5 rounded-md font-mono">Puntaje 1 al 10</span>
+          </h2>
+          <p class="text-xs text-slate-400">
+            SpiroPet requiere plataformas que toleren un PVP hardware de alto valor y faciliten la activación de la suscripción SaaS recurrente de monitoreo cardiorrespiratorio.
+          </p>
+        </div>
+        <div class="flex items-center gap-4 text-xs">
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Fit Alto (8-10)</div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Fit Moderado (5-7)</div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> Fit Bajo (1-4)</div>
+        </div>
+      </div>
+
+      <!-- CARDS GRID CONTAINER -->
+      <div id="coherence-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- JS Will populate coherence cards dynamically -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: MATRIZ DE COMISIONES Y RETENCIONES COLOMBIA -->
+    <!-- =================================================================== -->
+    <section id="content-financial" class="tab-content hidden space-y-6">
+      
+      <div class="glass-panel p-5 rounded-2xl space-y-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-100 flex items-center gap-2">
+              <i class="fa-solid fa-file-invoice-dollar text-brand-400"></i>
+              Estructura Financiera & Impositiva en Colombia (2026)
+            </h2>
+            <p class="text-xs text-slate-400">Desglose de comisiones de categoría, fijos por transacción y deducciones tributarias de ley (ReteFuente, ReteICA, ReteIVA).</p>
+          </div>
+          <div class="text-xs bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 text-slate-300">
+            <i class="fa-solid fa-circle-info text-sky-400 mr-1"></i> Base IVA General: 19%
+          </div>
+        </div>
+
+        <!-- TABLE WRAPPER -->
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-slate-900 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
+              <tr>
+                <th class="py-3.5 px-4">Marketplace / Canal</th>
+                <th class="py-3.5 px-4">Categoría Aplicable</th>
+                <th class="py-3.5 px-4 text-center">% Comisión Venta</th>
+                <th class="py-3.5 px-4 text-center">Costo Fijo / Transacción</th>
+                <th class="py-3.5 px-4 text-center">Retenciones CO (Estimado)</th>
+                <th class="py-3.5 px-4 text-center">Tiempo Desembolso</th>
+                <th class="py-3.5 px-4 text-right">Carga Financiera Total</th>
+              </tr>
+            </thead>
+            <tbody id="financial-table-body" class="divide-y divide-slate-800/60 bg-slate-950/40">
+              <!-- JS Populated -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAX EXPLANATION FOOTNOTE -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 text-[11px] text-slate-400">
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+            <strong class="text-brand-300 block mb-1">ReteFuente (2.5% - 3.5%):</strong>
+            Aplicado por pasarelas y plataformas de e-commerce sobre el subtotal antes de IVA como pago anticipado de impuesto de renta.
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+            <strong class="text-brand-300 block mb-1">ReteICA (0.966% / 11.04‰):</strong>
+            Retención de Industria y Comercio retenida automáticamente en transacciones electrónicas según el municipio (ej. Bogotá D.C.).
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+            <strong class="text-brand-300 block mb-1">ReteIVA (15% del IVA):</strong>
+            Retención del 15% del valor total facturado por concepto de IVA (equivale a aprox 2.85% sobre el valor base de la venta).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: SIMULADOR INTERACTIVO DE MARGEN NETO -->
+    <!-- =================================================================== -->
+    <section id="content-simulator" class="tab-content hidden space-y-6">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- CONTROLS & SLIDERS (5 Cols) -->
+        <div class="lg:col-span-5 glass-panel p-5 rounded-2xl space-y-5">
+          <div>
+            <h2 class="text-base font-bold text-slate-100 flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-brand-400"></i> Parámetros de Unit Economics
+            </h2>
+            <p class="text-xs text-slate-400">Ajusta los precios y costos para calcular la ganancia real por unidad SpiroPet.</p>
+          </div>
+
+          <!-- Slider 1: Hardware PVP -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <label for="slider-pvp" class="font-medium text-slate-300">Precio Venta Hardware (PVP COP):</label>
+              <span id="val-pvp" class="font-bold text-brand-300 font-mono">$380,000</span>
+            </div>
+            <input type="range" id="slider-pvp" min="150000" max="800000" step="10000" value="380000"
+              class="w-full accent-brand-500 bg-slate-800 h-2 rounded-lg cursor-pointer" oninput="updateSimulator()">
+            <div class="flex justify-between text-[10px] text-slate-500">
+              <span>$150k COP</span><span>$800k COP</span>
+            </div>
+          </div>
+
+          <!-- Slider 2: COGS Hardware -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <label for="slider-cogs" class="font-medium text-slate-300">Costo Fabricación Hardware (COGS COP):</label>
+              <span id="val-cogs" class="font-bold text-rose-400 font-mono">$95,000</span>
+            </div>
+            <input type="range" id="slider-cogs" min="30000" max="250000" step="5000" value="95000"
+              class="w-full accent-rose-500 bg-slate-800 h-2 rounded-lg cursor-pointer" oninput="updateSimulator()">
+            <p class="text-[10px] text-slate-500">Incluye sensor piezoeléctrico PVDF 5g, micro-microcontrolador Bluetooth y empaque.</p>
+          </div>
+
+          <!-- Slider 3: SaaS Mensual -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <label for="slider-saas" class="font-medium text-slate-300">Suscripción SaaS Mensual (COP):</label>
+              <span id="val-saas" class="font-bold text-purple-300 font-mono">$29,900</span>
+            </div>
+            <input type="range" id="slider-saas" min="0" max="99000" step="1000" value="29900"
+              class="w-full accent-purple-500 bg-slate-800 h-2 rounded-lg cursor-pointer" oninput="updateSimulator()">
+            <p class="text-[10px] text-slate-500">Alertas FRR + Reportes PDF para Cardiólogos Vet (Cobro recurrente directo/app).</p>
+          </div>
+
+          <!-- Slider 4: Costo Envío Promedio -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <label for="slider-shipping" class="font-medium text-slate-300">Flete Logístico / Envío (COP):</label>
+              <span id="val-shipping" class="font-bold text-amber-300 font-mono">$13,500</span>
+            </div>
+            <input type="range" id="slider-shipping" min="0" max="35000" step="500" value="13500"
+              class="w-full accent-amber-500 bg-slate-800 h-2 rounded-lg cursor-pointer" oninput="updateSimulator()">
+          </div>
+
+          <!-- Summary Pill -->
+          <div class="p-3 bg-slate-900 rounded-xl border border-slate-800 text-xs space-y-1">
+            <div class="flex justify-between text-slate-400">
+              <span>Margen Bruto Sin Marketplace:</span>
+              <span id="gross-margin-val" class="font-bold text-emerald-400 font-mono">75.0%</span>
+            </div>
+            <div class="flex justify-between text-slate-400">
+              <span>LTV Estimado 1er Año (HW + SaaS):</span>
+              <span id="ltv-year1-val" class="font-bold text-brand-300 font-mono">$738,800 COP</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- VISUALIZATION & COMPARISON (7 Cols) -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- CHART CONTAINER -->
+          <div class="glass-panel p-5 rounded-2xl">
+            <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-3">
+              Comparativa de Ganancia Neta por Venta de Dispositivo (COP)
+            </h3>
+            <div class="h-64 relative">
+              <canvas id="marginChart"></canvas>
+            </div>
+          </div>
+
+          <!-- COMPARATIVE BREAKDOWN CARDS -->
+          <div id="simulator-results" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Dynamic items generated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: SÍNTESIS OPERATIVA, LOGÍSTICA Y GARANTÍAS -->
+    <!-- =================================================================== -->
+    <section id="content-operations" class="tab-content hidden space-y-6">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        
+        <!-- Pillar 1: Fulfillment vs Dropshipping -->
+        <div class="glass-panel p-5 rounded-2xl space-y-3">
+          <div class="h-10 w-10 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center font-bold text-lg">
+            <i class="fa-solid fa-boxes-packing"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-100">1. Modelo Logístico & Almacenamiento</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Al tratarse de un dispositivo de ultra precisión de <strong>5 gramos con sensores piezoeléctricos delicados</strong>, el almacenamiento requiere control térmico y empaque antiestático.
+          </p>
+          <ul class="text-xs space-y-2 text-slate-300 pt-2 border-t border-slate-800">
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i>
+              <span><strong>Fulfillment MercadoLibre/MercadoEnvíos Flex:</strong> Recomendado para unidades B2C con stock precargado en Bogotá D.C.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i>
+              <span><strong>Despacho Propio / Directo:</strong> Ideal para lotes B2B a veterinarias con embalaje acolchado de grado médico.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Pillar 2: Warranty & Medical Hardware Protocol -->
+        <div class="glass-panel p-5 rounded-2xl space-y-3">
+          <div class="h-10 w-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center font-bold text-lg">
+            <i class="fa-solid fa-microchip"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-100">2. Gestión de Devoluciones & Garantía Técnica</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Las tasas de devolución arbitraria de B2C representan un riesgo para sensores expuestos a saliva, agua o mordeduras de mascotas.
+          </p>
+          <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-xs space-y-2">
+            <span class="text-amber-400 font-semibold block">Protocolo de Retorno SpiroPet:</span>
+            <ol class="list-decimal list-inside text-slate-300 space-y-1">
+              <li>Recepción en Centro Técnico Central.</li>
+              <li>Prueba Diagnóstica del cristal piezoeléctrico PVDF.</li>
+              <li>Inactivación remota del chip vía número de serie.</li>
+              <li>Reacondicionamiento o baja según sello higiénico.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Pillar 3: API & E-Commerce Sync -->
+        <div class="glass-panel p-5 rounded-2xl space-y-3">
+          <div class="h-10 w-10 rounded-xl bg-brand-500/10 text-brand-400 flex items-center justify-center font-bold text-lg">
+            <i class="fa-solid fa-network-wired"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-100">3. Integración Tecnológica (Shopify/Woo)</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Sincronización bidireccional automatizada para garantizar la alta inmediata del usuario en la plataforma de alertas en tiempo real.
+          </p>
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 bg-slate-900 rounded-lg border border-slate-800 flex items-center justify-between">
+              <span class="text-slate-300"><i class="fa-brands fa-shopify text-emerald-400 mr-2"></i> Shopify Connect</span>
+              <span class="text-emerald-400 font-semibold">Webhooks Listos</span>
+            </div>
+            <div class="p-2.5 bg-slate-900 rounded-lg border border-slate-800 flex items-center justify-between">
+              <span class="text-slate-300"><i class="fa-brands fa-wordpress text-sky-400 mr-2"></i> WooCommerce REST</span>
+              <span class="text-emerald-400 font-semibold">API v3 Sync</span>
+            </div>
+            <div class="p-2.5 bg-slate-900 rounded-lg border border-slate-800 flex items-center justify-between">
+              <span class="text-slate-300"><i class="fa-solid fa-plug text-purple-400 mr-2"></i> Activación SaaS</span>
+              <span class="text-purple-300 font-semibold">Automática vía QR/Serial</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- DETAILED OPERATIONAL COMPARISON TABLE -->
+      <div class="glass-panel p-5 rounded-2xl space-y-3">
+        <h3 class="text-sm font-bold text-slate-100">Matriz Operativa Comparativa por Canal</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-slate-900 text-slate-400 font-semibold uppercase border-b border-slate-800">
+              <tr>
+                <th class="py-3 px-4">Marketplace / Canal</th>
+                <th class="py-3 px-4">Modalidad Logística</th>
+                <th class="py-3 px-4">Políticas de Devolución</th>
+                <th class="py-3 px-4">Dificultad Integración API</th>
+                <th class="py-3 px-4">Retención de Cliente (SaaS)</th>
+              </tr>
+            </thead>
+            <tbody id="operations-table-body" class="divide-y divide-slate-800/60">
+              <!-- JS Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: MATRIZ DE DECISIÓN Y HOJA DE RUTA -->
+    <!-- =================================================================== -->
+    <section id="content-roadmap" class="tab-content hidden space-y-6">
+      
+      <!-- STRATEGIC MATRIX CLASSIFICATION -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        
+        <!-- LANZAR YA -->
+        <div class="glass-panel p-5 rounded-2xl border-t-4 border-t-emerald-500 space-y-3">
+          <div class="flex justify-between items-center">
+            <span class="px-2.5 py-1 bg-emerald-500/20 text-emerald-300 font-bold text-xs rounded-full uppercase">Lanzar Ya</span>
+            <i class="fa-solid fa-rocket text-emerald-400 text-lg"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-100">Canales Directos & Especializados</h3>
+          <p class="text-xs text-slate-400">Canales con la mayor capacidad de captura de valor y menor fricción en cobro de suscripción SaaS.</p>
+          <ul id="list-lanzar" class="text-xs space-y-2 text-slate-300 font-medium">
+            <!-- JS Populated -->
+          </ul>
+        </div>
+
+        <!-- EVALUAR CON PILOTO -->
+        <div class="glass-panel p-5 rounded-2xl border-t-4 border-t-amber-500 space-y-3">
+          <div class="flex justify-between items-center">
+            <span class="px-2.5 py-1 bg-amber-500/20 text-amber-300 font-bold text-xs rounded-full uppercase">Evaluar con Piloto</span>
+            <i class="fa-solid fa-vial text-amber-400 text-lg"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-100">Marketplaces B2C Masivos</h3>
+          <p class="text-xs text-slate-400">Alto tráfico pero con riesgo de comisión elevada y barrera para la conversión del servicio recurrente.</p>
+          <ul id="list-evaluar" class="text-xs space-y-2 text-slate-300 font-medium">
+            <!-- JS Populated -->
+          </ul>
+        </div>
+
+        <!-- DESCARTAR / POSTPONER -->
+        <div class="glass-panel p-5 rounded-2xl border-t-4 border-t-rose-500 space-y-3">
+          <div class="flex justify-between items-center">
+            <span class="px-2.5 py-1 bg-rose-500/20 text-rose-300 font-bold text-xs rounded-full uppercase">Descartar / Cautela</span>
+            <i class="fa-solid fa-ban text-rose-400 text-lg"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-100">Canales No Conformes</h3>
+          <p class="text-xs text-slate-400">Plataformas orientadas a consumo masivo inmediato sin espacio para posicionamiento de dispositivo médico.</p>
+          <ul id="list-descartar" class="text-xs space-y-2 text-slate-300 font-medium">
+            <!-- JS Populated -->
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- ROADMAP PHASES -->
+      <div class="glass-panel p-6 rounded-2xl space-y-6">
+        <h2 class="text-base font-bold text-slate-100 flex items-center gap-2">
+          <i class="fa-solid fa-route text-brand-400"></i>
+          Hoja de Ruta de Expansión Comercial SpiroPet Colombia (12 Meses)
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+          
+          <!-- Phase 1 -->
+          <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 space-y-3 relative">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono text-brand-400 font-bold">FASE 1 (Mes 1 - 3)</span>
+              <span class="px-2 py-0.5 bg-brand-500/20 text-brand-300 text-[10px] rounded">B2B & D2C</span>
+            </div>
+            <h4 class="text-xs font-bold text-slate-100">Validación Médica & Venta Directa</h4>
+            <ul class="text-[11px] text-slate-300 space-y-1.5">
+              <li>• Alianzas con Centros de Cardiología Veterinaria en Bogotá y Medellín.</li>
+              <li>• Lanzamiento E-Commerce propio D2C en Shopify integrado con la app SpiroPet.</li>
+              <li>• Prescripción directa por veterinarios certificados.</li>
+            </ul>
+          </div>
+
+          <!-- Phase 2 -->
+          <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 space-y-3 relative">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono text-purple-400 font-bold">FASE 2 (Mes 4 - 8)</span>
+              <span class="px-2 py-0.5 bg-purple-500/20 text-purple-300 text-[10px] rounded">Nicho Premium</span>
+            </div>
+            <h4 class="text-xs font-bold text-slate-100">Ingreso a Marketplaces Especializados</h4>
+            <ul class="text-[11px] text-slate-300 space-y-1.5">
+              <li>• Onboarding en Laika / Puppis / Agrocampo en sección de Salud y Tecnología.</li>
+              <li>• Integración con pasarelas de pago colombianas (MercadoPago / Bold / Wompi).</li>
+              <li>• Campañas de educación sobre FRR en mascotas adultas y braquicefálicas.</li>
+            </ul>
+          </div>
+
+          <!-- Phase 3 -->
+          <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 space-y-3 relative">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono text-sky-400 font-bold">FASE 3 (Mes 9 - 12)</span>
+              <span class="px-2 py-0.5 bg-sky-500/20 text-sky-300 text-[10px] rounded">Escala Masiva</span>
+            </div>
+            <h4 class="text-xs font-bold text-slate-100">Expansión MercadoLibre & Falabella</h4>
+            <ul class="text-[11px] text-slate-300 space-y-1.5">
+              <li>• Apertura Tienda Oficial SpiroPet en MercadoLibre (MercadoEnvíos Full).</li>
+              <li>• Apertura de canal Falabella Marketplace (Categoría Salud & Tecnología).</li>
+              <li>• Alianzas con aseguradoras de mascotas (Seguros Bolívar / Sura Pet).</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="mt-auto border-t border-slate-800/80 bg-slate-900/50 py-4 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+      <p>© 2026 SpiroPet Colombia - Wearable Diagnóstico Veterinario | Micro-dispositivo 5g PVDF</p>
+      <p class="text-[11px]">Código UNSPSC 42121506 | Modelo Financiero Ajustado al Marco Legal Colombiano</p>
+    </div>
+  </footer>
+
+  <!-- =================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <!-- =================================================================== -->
+  <script>
+    // DATA MATRIX FOR COLOMBIAN MARKETPLACES
+    const marketplacesData = [
+      {
+        id: 'melicor',
+        name: 'MercadoLibre Colombia',
+        channel: 'B2C',
+        type: 'Marketplace Generalista Líder',
+        fitScore: 8.5,
+        targetAudience: 'Alto Volumen B2C',
+        hardwareCapability: 'Muy Alta',
+        saasConversion: 'Media (Requiere QR en Caja)',
+        medicalAcceptance: 'Media (Categoría Mascotas/Salud)',
+        commissionRate: 0.13, // 13% en Tecnología/Mascotas
+        fixedCost: 800, // Costo fijo por unidad < $100k o costo publicación
+        taxRetentionEstimate: 0.055, // ReteFuente + ReteICA + ReteIVA aprox 5.5%
+        payoutDays: '2 - 5 días (MercadoPago)',
+        logisticsMode: 'MercadoEnvíos / Fulfillment',
+        returnsPolicy: '14 días compra protegida (Exige empaque sellado)',
+        apiDifficulty: 'Fácil (API REST Completa)',
+        saasRetentionScore: '7/10',
+        recommendationStatus: 'EVALUAR'
+      },
+      {
+        id: 'agrocampo',
+        name: 'Agrocampo / VetMarket B2B',
+        channel: 'B2B',
+        type: 'Distribuidor Veterinarista Lider',
+        fitScore: 9.6,
+        targetAudience: 'Veterinarios, Clínicas & Cardiólogos',
+        hardwareCapability: 'Alta (Venta por mayor y unidad)',
+        saasConversion: 'Excelente (Prescripción por Cardiólogo)',
+        medicalAcceptance: 'Excelente (Especialistas en Salud)',
+        commissionRate: 0.15, // Margen de distribución o comisión consignación
+        fixedCost: 0,
+        taxRetentionEstimate: 0.045,
+        payoutDays: '30 - 45 días (Crédito B2B)',
+        logisticsMode: 'Entrega Directa B2B / Consignación',
+        returnsPolicy: 'Garantía por defecto técnico comprobado',
+        apiDifficulty: 'Media (Integración EDI/Manual)',
+        saasRetentionScore: '9.5/10',
+        recommendationStatus: 'LANZAR_YA'
+      },
+      {
+        id: 'laika',
+        name: 'Laika App / Puppis',
+        channel: 'NICHO',
+        type: 'E-Commerce Pet Speciality',
+        fitScore: 9.1,
+        targetAudience: 'Pet Parents Premium & Tech Lovers',
+        hardwareCapability: 'Alta',
+        saasConversion: 'Alta (Público de alta recurrencia)',
+        medicalAcceptance: 'Alta (Sección PetCare/Salud)',
+        commissionRate: 0.18, // 18% margen retail
+        fixedCost: 0,
+        taxRetentionEstimate: 0.05,
+        payoutDays: '15 - 30 días',
+        logisticsMode: 'Bodega Centralized / Express',
+        returnsPolicy: 'Cambio inmediato por falla de fábrica',
+        apiDifficulty: 'Media (Webhooks / Carga catálogo)',
+        saasRetentionScore: '8.8/10',
+        recommendationStatus: 'LANZAR_YA'
+      },
+      {
+        id: 'falabella',
+        name: 'Falabella.com.co',
+        channel: 'B2C',
+        type: 'Marketplace Department Store',
+        fitScore: 7.2,
+        targetAudience: 'Consumidor Estrato 4-5-6 Premium',
+        hardwareCapability: 'Muy Alta (Precio Elevado bien tolerado)',
+        saasConversion: 'Baja-Media (Público no educado en vet)',
+        medicalAcceptance: 'Media',
+        commissionRate: 0.14,
+        fixedCost: 1500,
+        taxRetentionEstimate: 0.055,
+        payoutDays: '15 días',
+        logisticsMode: 'Falabella Directo / Crossdocking',
+        returnsPolicy: '10 días satisfacción garantizada',
+        apiDifficulty: 'Media (Mirakl Engine API)',
+        saasRetentionScore: '6.5/10',
+        recommendationStatus: 'EVALUAR'
+      },
+      {
+        id: 'rappi',
+        name: 'Rappi (Turbo / Pet Stores)',
+        channel: 'B2C',
+        type: 'Quick-Commerce & Delivery',
+        fitScore: 4.8,
+        targetAudience: 'Consumo Inmediato / Emergencias',
+        hardwareCapability: 'Baja (Poco idóneo para HW de $350k+)',
+        saasConversion: 'Baja (Impulso no reflexivo)',
+        medicalAcceptance: 'Baja',
+        commissionRate: 0.22, // 22% comisión alta
+        fixedCost: 0,
+        taxRetentionEstimate: 0.06,
+        payoutDays: '7 - 14 días',
+        logisticsMode: 'Rider Inmediato (Riesgo en transporte de HW)',
+        returnsPolicy: 'Muy compleja en entregas instantáneas',
+        apiDifficulty: 'Fácil (API Rappi Integraciones)',
+        saasRetentionScore: '4/10',
+        recommendationStatus: 'DESCARTAR'
+      },
+      {
+        id: 'd2c',
+        name: 'E-Commerce Propio D2C (Shopify + Wompi)',
+        channel: 'NICHO',
+        type: 'Canal Directo SpiroPet',
+        fitScore: 9.8,
+        targetAudience: 'Tráfico Propio, Prescriptores & Ads',
+        hardwareCapability: 'Máxima',
+        saasConversion: 'Perfecta (Vinculación Directa en Checkout)',
+        medicalAcceptance: 'Máxima (Control total de la narrativa)',
+        commissionRate: 0.032, // Pasarela de pago aprox 2.99% + $900 COP
+        fixedCost: 900,
+        taxRetentionEstimate: 0.04, // Retenciones estándar pasarela
+        payoutDays: '1 - 2 días hábiles (Wompi/Bold)',
+        logisticsMode: 'Despacho Directo (Servientrega / Coordinadora)',
+        returnsPolicy: 'Garantía oficial SpiroPet 1 año',
+        apiDifficulty: 'Nativa (Propietario)',
+        saasRetentionScore: '10/10',
+        recommendationStatus: 'LANZAR_YA'
+      }
+    ];
+
+    let currentChannel = 'ALL';
+    let marginChartInstance = null;
+
+    // INITIALIZATION ON PAGE LOAD
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCoherenceCards();
+      renderFinancialTable();
+      renderOperationsTable();
+      renderRoadmapLists();
+      initChart();
+      updateSimulator();
+    });
+
+    // TAB SWITCHER
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-brand-600', 'text-white', 'shadow-md');
+        btn.classList.add('text-slate-400', 'hover:text-slate-200', 'hover:bg-slate-800');
+      });
+
+      const activeTabContent = document.getElementById(`content-${tabId}`);
+      if (activeTabContent) activeTabContent.classList.remove('hidden');
+
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-brand-600', 'text-white', 'shadow-md');
+        activeBtn.classList.remove('text-slate-400', 'hover:text-slate-200', 'hover:bg-slate-800');
+      }
+
+      if (tabId === 'simulator' && marginChartInstance) {
+        setTimeout(() => marginChartInstance.resize(), 100);
+      }
+    }
+
+    // CHANNEL FILTER CHANGE
+    function handleChannelChange(val) {
+      currentChannel = val;
+      renderCoherenceCards();
+      renderFinancialTable();
+      updateSimulator();
+    }
+
+    function renderCoherenceCards() {
+      const container = document.getElementById('coherence-grid');
+      container.innerHTML = '';
+
+      const filtered = marketplacesData.filter(m => {
+        return currentChannel === 'ALL' || m.channel === currentChannel || m.channel === 'NICHO';
+      });
+
+      filtered.forEach(item => {
+        const scoreColor = item.fitScore >= 8.5 ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' :
+                           item.fitScore >= 6.0 ? 'text-amber-400 bg-amber-500/10 border-amber-500/30' :
+                           'text-rose-400 bg-rose-500/10 border-rose-500/30';
+
+        const card = document.createElement('div');
+        card.className = 'glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between space-y-4';
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">${item.type}</span>
+                <h3 class="text-base font-bold text-slate-100">${item.name}</h3>
+              </div>
+              <div class="border px-2.5 py-1 rounded-xl flex items-center gap-1.5 ${scoreColor}">
+                <i class="fa-solid fa-star text-xs"></i>
+                <span class="font-mono font-bold text-sm">${item.fitScore}</span>
+              </div>
+            </div>
+
+            <div class="space-y-2 text-xs border-t border-slate-800 pt-3">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Público Objetivo:</span>
+                <span class="text-slate-200 font-medium text-right">${item.targetAudience}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Capacidad Venta HW:</span>
+                <span class="text-slate-200 font-medium">${item.hardwareCapability}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Conversión SaaS Recurrente:</span>
+                <span class="text-brand-300 font-medium">${item.saasConversion}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Aceptación Tech Médica Vet:</span>
+                <span class="text-purple-300 font-medium">${item.medicalAcceptance}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400">Canal Primario: <strong class="text-slate-200">${item.channel}</strong></span>
+            <span class="font-bold uppercase tracking-wider ${
+              item.recommendationStatus === 'LANZAR_YA' ? 'text-emerald-400' :
+              item.recommendationStatus === 'EVALUAR' ? 'text-amber-400' : 'text-rose-400'
+            }">${item.recommendationStatus.replace('_', ' ')}</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderFinancialTable() {
+      const tbody = document.getElementById('financial-table-body');
+      tbody.innerHTML = '';
+
+      const filtered = marketplacesData.filter(m => {
+        return currentChannel === 'ALL' || m.channel === currentChannel || m.channel === 'NICHO';
+      });
+
+      filtered.forEach(m => {
+        const commPct = (m.commissionRate * 100).toFixed(1) + '%';
+        const taxPct = (m.taxRetentionEstimate * 100).toFixed(1) + '%';
+        const totalBurden = ((m.commissionRate + m.taxRetentionEstimate) * 100).toFixed(1) + '%';
+
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-slate-900/60 transition-colors';
+        row.innerHTML = `
+          <td class="py-3 px-4 font-bold text-slate-100">
+            ${m.name}
+            <span class="block text-[10px] text-slate-400 font-normal">${m.type}</span>
+          </td>
+          <td class="py-3 px-4 text-slate-300">Tecnología / Salud Pets</td>
+          <td class="py-3 px-4 text-center font-mono font-bold text-brand-300">${commPct}</td>
+          <td class="py-3 px-4 text-center font-mono text-slate-300">$${m.fixedCost.toLocaleString('es-CO')} COP</td>
+          <td class="py-3 px-4 text-center font-mono text-amber-300">${taxPct}</td>
+          <td class="py-3 px-4 text-center text-slate-400">${m.payoutDays}</td>
+          <td class="py-3 px-4 text-right font-mono font-bold text-rose-300">${totalBurden}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function renderOperationsTable() {
+      const tbody = document.getElementById('operations-table-body');
+      tbody.innerHTML = '';
+
+      marketplacesData.forEach(m => {
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-slate-900/60 transition-colors';
+        row.innerHTML = `
+          <td class="py-3 px-4 font-bold text-slate-100">${m.name}</td>
+          <td class="py-3 px-4 text-slate-300">${m.logisticsMode}</td>
+          <td class="py-3 px-4 text-slate-300">${m.returnsPolicy}</td>
+          <td class="py-3 px-4 text-slate-300">${m.apiDifficulty}</td>
+          <td class="py-3 px-4 font-bold text-brand-300 font-mono">${m.saasRetentionScore}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function renderRoadmapLists() {
+      const listLanzar = document.getElementById('list-lanzar');
+      const listEvaluar = document.getElementById('list-evaluar');
+      const listDescartar = document.getElementById('list-descartar');
+
+      listLanzar.innerHTML = '';
+      listEvaluar.innerHTML = '';
+      listDescartar.innerHTML = '';
+
+      marketplacesData.forEach(m => {
+        const item = `
+          <li class="p-2 bg-slate-900/80 rounded-lg border border-slate-800 flex items-center justify-between">
+            <span>${m.name}</span>
+            <span class="text-[10px] font-mono text-slate-400">${m.channel}</span>
+          </li>
+        `;
+        if (m.recommendationStatus === 'LANZAR_YA') listLanzar.innerHTML += item;
+        else if (m.recommendationStatus === 'EVALUAR') listEvaluar.innerHTML += item;
+        else listDescartar.innerHTML += item;
+      });
+    }
+
+    function initChart() {
+      const ctx = document.getElementById('marginChart').getContext('2d');
+      marginChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Ganancia Neta (COP) por Venta Hardware',
+            data: [],
+            backgroundColor: 'rgba(20, 184, 166, 0.7)',
+            borderColor: 'rgba(45, 212, 191, 1)',
+            borderWidth: 1.5,
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return 'Ganancia Neta: $' + context.raw.toLocaleString('es-CO') + ' COP';
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: {
+                color: '#94a3b8',
+                callback: function(val) { return '$' + (val / 1000) + 'k'; }
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: '#94a3b8', font: { size: 10 } }
+            }
+          }
+        }
+      });
+    }
+
+    function updateSimulator() {
+      const pvp = parseFloat(document.getElementById('slider-pvp').value);
+      const cogs = parseFloat(document.getElementById('slider-cogs').value);
+      const saas = parseFloat(document.getElementById('slider-saas').value);
+      const shipping = parseFloat(document.getElementById('slider-shipping').value);
+
+      // DOM Value updates
+      document.getElementById('val-pvp').innerText = '$' + pvp.toLocaleString('es-CO');
+      document.getElementById('val-cogs').innerText = '$' + cogs.toLocaleString('es-CO');
+      document.getElementById('val-saas').innerText = '$' + saas.toLocaleString('es-CO');
+      document.getElementById('val-shipping').innerText = '$' + shipping.toLocaleString('es-CO');
+
+      // Gross Margin without marketplace
+      const grossMarginPercent = (((pvp - cogs) / pvp) * 100).toFixed(1);
+      document.getElementById('gross-margin-val').innerText = grossMarginPercent + '%';
+
+      // Year 1 LTV Estimate (HW PVP + 12 months SaaS)
+      const ltvYear1 = pvp + (saas * 12);
+      document.getElementById('ltv-year1-val').innerText = '$' + ltvYear1.toLocaleString('es-CO') + ' COP';
+
+      // Calculate per marketplace
+      const labels = [];
+      const netProfits = [];
+      const resultsContainer = document.getElementById('simulator-results');
+      resultsContainer.innerHTML = '';
+
+      marketplacesData.forEach(m => {
+        const commissionCOP = pvp * m.commissionRate;
+        const taxCOP = pvp * m.taxRetentionEstimate;
+        const totalDeductions = commissionCOP + m.fixedCost + taxCOP + shipping;
+        const netProfit = (pvp - cogs) - totalDeductions;
+        const netMarginPct = ((netProfit / pvp) * 100).toFixed(1);
+
+        labels.push(m.name.split(' ')[0]);
+        netProfits.push(Math.max(0, Math.round(netProfit)));
+
+        const resultCard = document.createElement('div');
+        resultCard.className = 'glass-card p-3 rounded-xl space-y-2 border border-slate-800';
+        resultCard.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-xs text-slate-100">${m.name}</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">${netMarginPct}% Margen</span>
+          </div>
+          <div class="flex justify-between items-baseline">
+            <span class="text-[11px] text-slate-400">Ganancia Neta HW:</span>
+            <span class="font-mono font-bold text-sm ${netProfit > 0 ? 'text-brand-300' : 'text-rose-400'}">
+              $${Math.round(netProfit).toLocaleString('es-CO')} COP
+            </span>
+          </div>
+          <div class="text-[10px] text-slate-500 border-t border-slate-800/60 pt-1.5 flex justify-between">
+            <span>Comisión + Tax: $${Math.round(commissionCOP + taxCOP).toLocaleString('es-CO')}</span>
+            <span>Flete: $${shipping.toLocaleString('es-CO')}</span>
+          </div>
+        `;
+        resultsContainer.appendChild(resultCard);
+      });
+
+      // Update Chart
+      if (marginChartInstance) {
+        marginChartInstance.data.labels = labels;
+        marginChartInstance.data.datasets[0].data = netProfits;
+        marginChartInstance.update();
+      }
+    }
+  </script>
+</body>
+</html>
